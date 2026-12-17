@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Socrates QR Scanner</title>
+
+  <script src="https://unpkg.com/html5-qrcode"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 25px 15px;
+      font-family: Arial, sans-serif;
+      background: #101522;
+      color: white;
+      text-align: center;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: auto;
+      padding: 22px;
+      background: #1c2638;
+      border-radius: 15px;
+    }
+
+    h2 { color: #e5b94b; }
+
+    #reader {
+      width: 100%;
+      margin: 20px auto;
+      overflow: hidden;
+      border-radius: 10px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #555;
+      border-radius: 7px;
+      margin: 10px 0;
+      font-size: 16px;
+    }
+
+    button {
+      padding: 13px 18px;
+      margin: 5px;
+      border: none;
+      border-radius: 7px;
+      background: #d6a936;
+      color: #111;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #status {
+      color: #e5b94b;
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <h2>SOCRATES QR SCANNER</h2>
+    <p>Scan a QR code using your camera.</p>
+
+    <div id="reader"></div>
+
+    <p id="status">Ready to start camera.</p>
+
+    <input id="result"
+           type="text"
+           placeholder="Scanned QR value"
+           readonly>
+
+    <button onclick="copyResult()">COPY QR VALUE</button>
+    <button onclick="startScanner()">START / SCAN AGAIN</button>
+
+  </div>
+
+  <script>
+    let scanner = null;
+    let running = false;
+    let starting = false;
+    let scanned = false;
+
+    async function startScanner() {
+      if (starting || running) return;
+
+      starting = true;
+      scanned = false;
+
+      const status = document.getElementById("status");
+      status.textContent = "Requesting camera permission...";
+
+      try {
+        if (!navigator.mediaDevices ||
+            !navigator.mediaDevices.getUserMedia) {
+          throw new Error("Camera API unavailable. Open this page over HTTPS.");
+        }
+
+        if (!scanner) {
+          scanner = new Html5Qrcode("reader");
+        }
+
+        await scanner.start(
+          { facingMode: "environment" },
+          {
+            fps: 10,
+            qrbox: { width: 250, height: 250 }
+          },
+          async function(decodedText) {
+            if (scanned) return;
+
+            scanned = true;
+            document.getElementById("result").value = decodedText;
+            status.textContent = "QR CODE SUCCESSFULLY SCANNED";
+
+            try {
+              await scanner.stop();
+            } catch (e) {}
+
+            running = false;
+          },
+          function(errorMessage) {
+            // Normal while the camera is searching for a QR code.
+          }
+        );
+
+        running = true;
+        status.textContent = "Camera active. Point it at a QR code.";
+
+      } catch (error) {
+        status.textContent = "CAMERA ERROR: " +
+          (error.message || error);
+      } finally {
+        starting = false;
+      }
+    }
+
+    async function copyResult() {
+      const value = document.getElementById("result").value;
+
+      if (!value) {
+        alert("Scan a QR code first.");
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(value);
+        alert("QR value copied successfully.");
+      } catch (error) {
+        alert("Copy failed. Please select and copy the value manually.");
+      }
+    }
+
+  </script>
+</body>
+</html>
