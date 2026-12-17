@@ -1,443 +1,84 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Socrates Technologies | QR Scanner</title>
-
-  <script src="https://unpkg.com/html5-qrcode"></script>
-
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      padding: 20px;
-      font-family: Arial, sans-serif;
-      background: #10141d;
-      color: white;
-      min-height: 100vh;
-    }
-
-    .container {
-      max-width: 600px;
-      margin: 20px auto;
-      background: #1b2230;
-      padding: 25px;
-      border-radius: 16px;
-      border: 1px solid #343d4e;
-      box-shadow: 0 10px 35px rgba(0,0,0,.3);
-    }
-
-    .header {
-      text-align: center;
-      margin-bottom: 25px;
-    }
-
-    .header h1 {
-      color: #e5b84b;
-      margin-bottom: 8px;
-      font-size: 25px;
-    }
-
-    .header p {
-      color: #aab3c2;
-      font-size: 14px;
-    }
-
-    #reader {
-      width: 100%;
-      overflow: hidden;
-      border-radius: 12px;
-      background: #080b10;
-    }
-
-    #reader video {
-      border-radius: 12px;
-    }
-
-    .field {
-      width: 100%;
-      padding: 13px;
-      border: 1px solid #465166;
-      border-radius: 8px;
-      background: #101722;
-      color: white;
-      font-size: 15px;
-      margin-top: 10px;
-    }
-
-    button {
-      padding: 13px 16px;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: bold;
-      font-size: 14px;
-      margin-top: 10px;
-    }
-
-    button:disabled {
-      opacity: .5;
-      cursor: not-allowed;
-    }
-
-    .gold {
-      background: #d8a936;
-      color: #17120a;
-    }
-
-    .dark {
-      background: #303b4d;
-      color: white;
-    }
-
-    .buttons {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .buttons button {
-      flex: 1;
-    }
-
-    #status {
-      margin-top: 18px;
-      padding: 14px;
-      border-radius: 8px;
-      background: #101722;
-      color: #c2cad6;
-      font-size: 14px;
-      text-align: center;
-      overflow-wrap: anywhere;
-    }
-
-    #result {
-      display: none;
-      margin-top: 18px;
-      padding: 18px;
-      border-radius: 10px;
-      background: #173b2b;
-      border: 1px solid #258653;
-      text-align: center;
-    }
-
-    #result h3 {
-      color: #65e69c;
-      margin-top: 0;
-    }
-
-    #scannedValue {
-      color: white;
-      font-size: 18px;
-      font-weight: bold;
-      overflow-wrap: anywhere;
-    }
-
-    .footer {
-      text-align: center;
-      color: #778397;
-      font-size: 12px;
-      margin-top: 25px;
-    }
-
-    @media(max-width: 480px) {
-      body {
-        padding: 10px;
-      }
-
-      .container {
-        padding: 16px;
-        margin: 5px auto;
-      }
-
-      .header h1 {
-        font-size: 21px;
-      }
-    }
-  </style>
-</head>
-
-<body>
-
-<div class="container">
-
-  <div class="header">
-    <h1>SOCRATES QR SCANNER</h1>
-    <p>Guest Management & Attendance Verification</p>
-  </div>
-
-  <div id="reader"></div>
-
-  <select id="cameraSelect" class="field">
-    <option value="">Detecting cameras...</option>
-  </select>
-
-  <div class="buttons">
-    <button class="gold" id="startBtn">START CAMERA</button>
-    <button class="dark" id="stopBtn" disabled>STOP CAMERA</button>
-  </div>
-
-  <div id="status">
-    Preparing scanner...
-  </div>
-
-  <div id="result">
-    <h3>QR CODE SUCCESSFULLY SCANNED</h3>
-    <p id="scannedValue"></p>
-    <p id="returnStatus">Returning guest details...</p>
-    <button class="gold" id="againBtn">SCAN AGAIN</button>
-  </div>
-
-  <hr style="border-color:#343d4e;margin:25px 0;">
-
-  <h3 style="color:#e5b84b;">Manual QR Value</h3>
-
-  <input
-    type="text"
-    id="manualValue"
-    class="field"
-    placeholder="Enter guest number or QR value"
-  >
-
-  <button class="gold" id="manualBtn" style="width:100%;">
-    SEND TO GUEST MANAGEMENT
-  </button>
-
-  <div class="footer">
-    SOCRATES TECHNOLOGIES<br>
-    Quality companies make quality products.
-  </div>
-
-</div>
-
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17233c"><title>Socrates Technologies | Guest QR Scanner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/html5-qrcode"></script>
+<style>
+:root{color-scheme:light;--bg:#eaf0fb;--bg2:#dce7fb;--panel:rgba(255,255,255,.78);--text:#15223b;--muted:#71809e;--line:rgba(75,104,158,.18);--blue:#2863d9;--blue2:#1646a5;--purple:#8d65db;--gold:#d7a83e;--good:#159b70;--bad:#d94b64;--shadow:0 16px 45px rgba(49,75,130,.14);--input:rgba(255,255,255,.88)}
+body.dark{color-scheme:dark;--bg:#10182b;--bg2:#17233c;--panel:rgba(27,40,65,.88);--text:#edf3ff;--muted:#a1b0ca;--line:rgba(177,198,236,.14);--blue:#70a1ff;--blue2:#a9c6ff;--purple:#b18af8;--good:#48d3a2;--bad:#ff8093;--shadow:0 16px 45px rgba(0,0,0,.25);--input:rgba(12,22,41,.78)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:22px;font-family:Inter,Arial,sans-serif;color:var(--text);background:radial-gradient(circle at 10% 8%,rgba(91,154,255,.22),transparent 30%),radial-gradient(circle at 90% 90%,rgba(165,108,230,.20),transparent 32%),linear-gradient(130deg,var(--bg),var(--bg2))}
+button,input,select{font:inherit}.shell{width:min(920px,100%);margin:0 auto}.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.brand{font-weight:800;font-size:19px;letter-spacing:-.5px;color:var(--blue2)}.brand small{display:block;margin-top:4px;font-size:10px;letter-spacing:1.7px;color:var(--muted);font-weight:600}.tag{padding:8px 11px;border:1px solid var(--line);border-radius:30px;background:var(--panel);font-size:11px;font-weight:700;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow);backdrop-filter:blur(18px)}h1{font-size:27px;letter-spacing:-.9px;margin:0 0 6px}.sub{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 18px}.event{font-size:12px;color:var(--muted);margin:0 0 15px}
+label{display:block;font-size:12px;font-weight:700;margin:14px 0 7px}select,input{width:100%;min-width:0;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--input);color:var(--text);outline:none}select:focus,input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(50,110,220,.12)}
+button{border:0;border-radius:12px;padding:12px 15px;font-size:12px;font-weight:800;cursor:pointer;transition:transform .12s,opacity .12s}button:active{transform:scale(.98)}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:linear-gradient(120deg,var(--blue),var(--purple));color:#fff;box-shadow:0 8px 18px rgba(52,99,203,.18)}.secondary{background:var(--panel);color:var(--text);border:1px solid var(--line)}.gold{background:linear-gradient(120deg,#e2bd63,var(--gold));color:#28200e}
+.controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:11px}.controls button{flex:1;min-width:125px}#reader{width:100%;min-height:280px;margin-top:16px;overflow:hidden;border-radius:16px;background:#080f1e;border:1px solid var(--line)}#reader video{width:100%;object-fit:cover}
+.status{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(100,130,190,.08);font-size:12px;line-height:1.6;overflow-wrap:anywhere;color:var(--muted)}.status.good{background:rgba(21,155,112,.10);color:var(--good);border-color:rgba(21,155,112,.25)}.status.bad{background:rgba(217,75,100,.10);color:var(--bad);border-color:rgba(217,75,100,.25)}
+.hint{font-size:11px;line-height:1.65;color:var(--muted);margin:14px 1px 0}.divider{height:1px;background:var(--line);margin:18px 0}.small-title{font-size:13px;font-weight:800;margin:0 0 4px}.small-sub{font-size:11px;color:var(--muted);margin:0}
+@media(max-width:600px){body{padding:10px}.card{padding:16px;border-radius:16px}.topbar{align-items:flex-start}h1{font-size:23px}#reader{min-height:230px}.tag{font-size:10px}}
+</style></head>
+<body><div class="shell">
+<header class="topbar"><div class="brand">SOCRATES TECHNOLOGIES<small>SMART EVENT SOLUTIONS</small></div><div class="tag">GUEST MANAGEMENT</div></header>
+<main class="card">
+<h1>QR CAMERA SCANNER</h1><p class="sub">Scan a guest QR code or supported barcode. The result will be sent directly back to your Guest Management System.</p>
+<p class="event" id="eventLabel">Event: Guest Management</p>
+<label for="cameraSelect">AVAILABLE CAMERAS</label><select id="cameraSelect"><option value="">Press DETECT CAMERAS</option></select>
+<div class="controls"><button class="secondary" id="detectBtn">DETECT CAMERAS</button><button class="primary" id="startBtn">START CAMERA</button><button class="secondary" id="stopBtn" disabled>STOP CAMERA</button><button class="gold" id="switchBtn" disabled>SWITCH CAMERA</button></div>
+<div id="reader"></div><div id="status" class="status">Ready. Detect cameras, select the camera you want, then press START CAMERA.</div>
+<div class="divider"></div><h2 class="small-title">USB / BLUETOOTH SCANNER OR MANUAL CODE</h2><p class="small-sub">A keyboard-style scanner can type the guest number here.</p>
+<label for="manualCode">GUEST NUMBER / SCANNED CODE</label><input id="manualCode" autocomplete="off" placeholder="Scan or type guest number">
+<div class="controls"><button class="gold" id="sendBtn">SEND TO GUEST MANAGEMENT</button></div>
+<p class="hint">USB webcams and phone-as-webcam devices appear here when your computer recognises them as cameras. A phone connected only for file transfer will not automatically appear as a webcam.</p>
+</main></div>
 <script>
-  let scanner = null;
-  let scannerRunning = false;
-  let cameras = [];
-  let alreadyScanned = false;
-
-  const params = new URLSearchParams(window.location.search);
-  const returnOrigin = params.get("returnOrigin");
-
-  const statusBox = document.getElementById("status");
-  const resultBox = document.getElementById("result");
-  const scannedValueBox = document.getElementById("scannedValue");
-  const returnStatus = document.getElementById("returnStatus");
-
-  function setStatus(message) {
-    statusBox.textContent = message;
-  }
-
-  function getAllowedOrigin() {
-    if (!returnOrigin) {
-      throw new Error("No guest-management return address was supplied.");
-    }
-
-    const url = new URL(returnOrigin);
-
-    const allowed =
-      url.hostname === "script.google.com" ||
-      url.hostname === "script.googleusercontent.com" ||
-      url.hostname.endsWith(".script.googleusercontent.com");
-
-    if (url.protocol !== "https:" || !allowed) {
-      throw new Error("The guest-management return address is not permitted.");
-    }
-
-    return url.origin;
-  }
-
-  function sendToGuestManagement(value) {
-    const cleanValue = String(value || "").trim();
-
-    if (!cleanValue) {
-      setStatus("No QR value was detected.");
-      return;
-    }
-
-    try {
-      const targetOrigin = getAllowedOrigin();
-
-      if (!window.opener || window.opener.closed) {
-        returnStatus.textContent =
-          "Guest-management window not found. Open the scanner from your guest system.";
-        return;
-      }
-
-      window.opener.postMessage({
-        type: "SOCRATES_QR_SCANNED",
-        value: cleanValue
-      }, targetOrigin);
-
-      returnStatus.textContent =
-        "QR value sent. Check your guest-management window.";
-
-    } catch (error) {
-      returnStatus.textContent = error.message;
-    }
-  }
-
-  async function detectCameras() {
-    const select = document.getElementById("cameraSelect");
-
-    try {
-      cameras = await Html5Qrcode.getCameras();
-
-      select.innerHTML = "";
-
-      if (!cameras.length) {
-        select.innerHTML = '<option value="">No camera detected</option>';
-        setStatus("No camera was found.");
-        return;
-      }
-
-      cameras.forEach((camera, index) => {
-        const option = document.createElement("option");
-        option.value = camera.id;
-        option.textContent = camera.label || "Camera " + (index + 1);
-        select.appendChild(option);
-      });
-
-      // Prefer a rear/back camera when available.
-      const rear = cameras.find(camera =>
-        /back|rear|environment/i.test(camera.label)
-      );
-
-      if (rear) {
-        select.value = rear.id;
-      }
-
-      setStatus("Camera detected. Select a camera and press START CAMERA.");
-
-    } catch (error) {
-      setStatus("Camera detection failed: " + error.message);
-    }
-  }
-
-  async function startCamera() {
-    if (scannerRunning) return;
-
-    const cameraId = document.getElementById("cameraSelect").value;
-
-    if (!cameraId) {
-      setStatus("Please select a camera first.");
-      return;
-    }
-
-    if (!scanner) {
-      scanner = new Html5Qrcode("reader");
-    }
-
-    alreadyScanned = false;
-    resultBox.style.display = "none";
-
-    try {
-      await scanner.start(
-        cameraId,
-        {
-          fps: 10,
-          qrbox: { width: 250, height: 250 },
-          aspectRatio: 1
-        },
-        async decodedText => {
-          if (alreadyScanned) return;
-
-          alreadyScanned = true;
-
-          const value = decodedText.trim();
-
-          scannedValueBox.textContent = value;
-          resultBox.style.display = "block";
-
-          setStatus("QR code detected successfully.");
-
-          await stopCamera();
-          sendToGuestManagement(value);
-        },
-        () => {}
-      );
-
-      scannerRunning = true;
-
-      document.getElementById("startBtn").disabled = true;
-      document.getElementById("stopBtn").disabled = false;
-
-      setStatus("Camera is running. Point it at a guest QR code.");
-
-    } catch (error) {
-      scannerRunning = false;
-
-      setStatus("Could not start camera: " + error.message);
-    }
-  }
-
-  async function stopCamera() {
-    if (scanner && scannerRunning) {
-      try {
-        await scanner.stop();
-      } catch (error) {
-        console.log(error);
-      }
-    }
-
-    scannerRunning = false;
-
-    document.getElementById("startBtn").disabled = false;
-    document.getElementById("stopBtn").disabled = true;
-  }
-
-  async function scanAgain() {
-    await stopCamera();
-
-    alreadyScanned = false;
-    resultBox.style.display = "none";
-
-    setStatus("Ready for another QR code.");
-
-    await startCamera();
-  }
-
-  function sendManualValue() {
-    const value = document.getElementById("manualValue").value.trim();
-
-    if (!value) {
-      setStatus("Enter a guest number or QR value first.");
-      return;
-    }
-
-    scannedValueBox.textContent = value;
-    resultBox.style.display = "block";
-
-    sendToGuestManagement(value);
-  }
-
-  document.getElementById("startBtn").addEventListener("click", startCamera);
-
-  document.getElementById("stopBtn").addEventListener("click", stopCamera);
-
-  document.getElementById("againBtn").addEventListener("click", scanAgain);
-
-  document.getElementById("manualBtn").addEventListener("click", sendManualValue);
-
-  document.getElementById("cameraSelect").addEventListener("change", async () => {
-    if (scannerRunning) {
-      await stopCamera();
-    }
-  });
-
-  window.addEventListener("beforeunload", () => {
-    if (scannerRunning && scanner) {
-      scanner.stop().catch(() => {});
-    }
-  });
-
-  detectCameras();
-</script>
-
-</body>
-</html>
+"use strict";
+const params=new URLSearchParams(location.search),returnOrigin=params.get("returnOrigin")||"";
+const allowedReturnOrigin=/^https:\/\/(script\.google\.com|script\.googleusercontent\.com|[a-z0-9-]+-script\.googleusercontent\.com)$/i.test(returnOrigin);
+const $=id=>document.getElementById(id),eventName=params.get("event")||"Guest Management";
+$("eventLabel").textContent="Event: "+eventName;if(params.get("theme")==="dark")document.body.classList.add("dark");
+let cameras=[],qrScanner=null,scanning=false,sent=false,lastValue="",deviceChangeTimer=null;
+function setStatus(message,type=""){ $("status").textContent=message;$("status").className="status"+(type?" "+type:"");}
+function esc(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function rank(c){return /back|rear|environment|world/i.test(c.label||"")?0:/front|user|facetime/i.test(c.label||"")?2:1;}
+function fillList(previous=""){
+ const s=$("cameraSelect");if(!cameras.length){s.innerHTML='<option value="">No cameras detected</option>';$("switchBtn").disabled=true;return;}
+ s.innerHTML=cameras.map((c,i)=>`<option value="${esc(c.deviceId)}">${esc(c.label||("Camera "+(i+1)))}</option>`).join("");
+ const chosen=cameras.find(c=>c.deviceId===previous)||cameras.find(c=>rank(c)===0)||cameras[0];s.value=chosen.deviceId;$("switchBtn").disabled=cameras.length<2;
+}
+async function detectCameras(){
+ if(!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices){setStatus("This browser does not support camera detection. Update it or use a keyboard-style scanner.","bad");return;}
+ const previous=$("cameraSelect").value;let permissionNote="";
+ if(navigator.mediaDevices.getUserMedia&&!scanning){try{const stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});stream.getTracks().forEach(t=>t.stop());}
+ catch(e){if(e.name==="NotAllowedError"||e.name==="PermissionDeniedError")permissionNote=" Camera permission is blocked; allow it for this GitHub Pages site in browser settings.";else if(e.name==="NotFoundError")permissionNote=" No camera is connected.";else permissionNote=" Camera permission check: "+(e.message||e);}}
+ try{const all=await navigator.mediaDevices.enumerateDevices();cameras=all.filter(d=>d.kind==="videoinput").sort((a,b)=>rank(a)-rank(b));fillList(previous);
+ if(cameras.length)setStatus(cameras.length+" camera(s) detected. Select one and press START CAMERA."+permissionNote,permissionNote?"bad":"good");
+ else setStatus("No cameras detected. Connect or enable a webcam, check browser permissions, then detect again."+permissionNote,"bad");
+ }catch(e){setStatus("Could not list camera devices: "+(e.message||e),"bad");}
+}
+async function stopCamera(){if(qrScanner){try{if(scanning)await qrScanner.stop();}catch(e){}try{qrScanner.clear();}catch(e){}qrScanner=null;}scanning=false;$("stopBtn").disabled=true;}
+async function startCamera(){
+ if(sent)sent=false;if(typeof Html5Qrcode==="undefined"){setStatus("The camera scanning library did not load. Check your internet connection and refresh.","bad");return;}
+ if(!cameras.length)await detectCameras();const id=$("cameraSelect").value;if(!id){setStatus("No camera selected. Detect cameras first.","bad");return;}
+ await stopCamera();lastValue="";
+ try{qrScanner=new Html5Qrcode("reader",{formatsToSupport:[Html5QrcodeSupportedFormats.QR_CODE,Html5QrcodeSupportedFormats.CODE_128,Html5QrcodeSupportedFormats.CODE_39,Html5QrcodeSupportedFormats.EAN_13,Html5QrcodeSupportedFormats.EAN_8,Html5QrcodeSupportedFormats.UPC_A,Html5QrcodeSupportedFormats.UPC_E],verbose:false});
+ await qrScanner.start(id,{fps:12,qrbox:{width:250,height:250},aspectRatio:1},decoded=>{const v=String(decoded||"").trim();if(!v||v===lastValue||sent)return;lastValue=v;$("manualCode").value=v;sendCode(v);},()=>{});
+ scanning=true;$("stopBtn").disabled=false;$("switchBtn").disabled=cameras.length<2;setStatus("Camera is running. Hold the guest QR code or supported barcode in front of the camera.","good");
+ }catch(e){await stopCamera();const m={NotAllowedError:"Camera permission was denied. Allow camera access for this GitHub Pages site.",NotFoundError:"The selected camera is no longer available. Detect cameras again.",NotReadableError:"The camera is busy in another application. Close other camera apps and try again.",OverconstrainedError:"The selected camera cannot start with these settings."};setStatus(m[e.name]||("Could not start camera: "+(e.message||e)),"bad");}
+}
+async function switchCamera(){if(cameras.length<2)return;const i=cameras.findIndex(c=>c.deviceId===$("cameraSelect").value),next=cameras[(i+1+cameras.length)%cameras.length];$("cameraSelect").value=next.deviceId;if(scanning)await startCamera();else setStatus("Selected camera: "+(next.label||"Camera")+". Press START CAMERA when ready.","good");}
+async function sendCode(raw){
+ const value=String(raw||"").trim();if(!value){setStatus("No code to send. Scan or enter a guest number first.","bad");return;}if(sent)return;
+ if(!allowedReturnOrigin){setStatus("The return address is missing or invalid. Close this tab and reopen the scanner from Guest Management.","bad");return;}
+ if(!window.opener||window.opener.closed){setStatus("The Guest Management window is not connected. Reopen this scanner using its OPEN QR CAMERA SCANNER button. Code: "+value,"bad");return;}
+ sent=true;$("manualCode").value=value;await stopCamera();
+ try{window.opener.postMessage({type:"SOCRATES_QR_SCANNED",value:value},returnOrigin);setStatus("Guest code sent successfully. Returning to Guest Management…","good");try{window.opener.focus();}catch(e){}setTimeout(()=>{try{window.close();}catch(e){}},850);}
+ catch(e){sent=false;setStatus("Could not return the code: "+(e.message||e)+". Copy it manually: "+value,"bad");}
+}
+$("detectBtn").addEventListener("click",detectCameras);$("startBtn").addEventListener("click",startCamera);$("stopBtn").addEventListener("click",stopCamera);$("switchBtn").addEventListener("click",switchCamera);
+$("sendBtn").addEventListener("click",()=>sendCode($("manualCode").value));$("manualCode").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();sendCode($("manualCode").value);}});
+$("cameraSelect").addEventListener("change",()=>{if(scanning)startCamera();});
+if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener){navigator.mediaDevices.addEventListener("devicechange",()=>{clearTimeout(deviceChangeTimer);deviceChangeTimer=setTimeout(async()=>{const old=$("cameraSelect").value;await detectCameras();if(scanning&&!cameras.some(c=>c.deviceId===old)){await stopCamera();setStatus("The active camera was disconnected. Select another camera and press START CAMERA.","bad");}},450);});}
+window.addEventListener("beforeunload",()=>{stopCamera();});
+</script></body></html>
