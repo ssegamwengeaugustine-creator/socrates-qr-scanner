@@ -4,162 +4,440 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Socrates QR Scanner</title>
+  <title>Socrates Technologies | QR Scanner</title>
 
   <script src="https://unpkg.com/html5-qrcode"></script>
 
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
-      padding: 25px 15px;
+      padding: 20px;
       font-family: Arial, sans-serif;
-      background: #101522;
+      background: #10141d;
       color: white;
-      text-align: center;
+      min-height: 100vh;
     }
 
     .container {
-      max-width: 480px;
-      margin: auto;
-      padding: 22px;
-      background: #1c2638;
-      border-radius: 15px;
+      max-width: 600px;
+      margin: 20px auto;
+      background: #1b2230;
+      padding: 25px;
+      border-radius: 16px;
+      border: 1px solid #343d4e;
+      box-shadow: 0 10px 35px rgba(0,0,0,.3);
     }
 
-    h2 { color: #e5b94b; }
+    .header {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .header h1 {
+      color: #e5b84b;
+      margin-bottom: 8px;
+      font-size: 25px;
+    }
+
+    .header p {
+      color: #aab3c2;
+      font-size: 14px;
+    }
 
     #reader {
       width: 100%;
-      margin: 20px auto;
       overflow: hidden;
-      border-radius: 10px;
+      border-radius: 12px;
+      background: #080b10;
     }
 
-    input {
+    #reader video {
+      border-radius: 12px;
+    }
+
+    .field {
       width: 100%;
-      padding: 14px;
-      border: 1px solid #555;
-      border-radius: 7px;
-      margin: 10px 0;
-      font-size: 16px;
+      padding: 13px;
+      border: 1px solid #465166;
+      border-radius: 8px;
+      background: #101722;
+      color: white;
+      font-size: 15px;
+      margin-top: 10px;
     }
 
     button {
-      padding: 13px 18px;
-      margin: 5px;
+      padding: 13px 16px;
       border: none;
-      border-radius: 7px;
-      background: #d6a936;
-      color: #111;
-      font-weight: bold;
+      border-radius: 8px;
       cursor: pointer;
+      font-weight: bold;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .gold {
+      background: #d8a936;
+      color: #17120a;
+    }
+
+    .dark {
+      background: #303b4d;
+      color: white;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .buttons button {
+      flex: 1;
     }
 
     #status {
-      color: #e5b94b;
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 8px;
+      background: #101722;
+      color: #c2cad6;
+      font-size: 14px;
+      text-align: center;
       overflow-wrap: anywhere;
+    }
+
+    #result {
+      display: none;
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 10px;
+      background: #173b2b;
+      border: 1px solid #258653;
+      text-align: center;
+    }
+
+    #result h3 {
+      color: #65e69c;
+      margin-top: 0;
+    }
+
+    #scannedValue {
+      color: white;
+      font-size: 18px;
+      font-weight: bold;
+      overflow-wrap: anywhere;
+    }
+
+    .footer {
+      text-align: center;
+      color: #778397;
+      font-size: 12px;
+      margin-top: 25px;
+    }
+
+    @media(max-width: 480px) {
+      body {
+        padding: 10px;
+      }
+
+      .container {
+        padding: 16px;
+        margin: 5px auto;
+      }
+
+      .header h1 {
+        font-size: 21px;
+      }
     }
   </style>
 </head>
 
 <body>
-  <div class="container">
 
-    <h2>SOCRATES QR SCANNER</h2>
-    <p>Scan a QR code using your camera.</p>
+<div class="container">
 
-    <div id="reader"></div>
-
-    <p id="status">Ready to start camera.</p>
-
-    <input id="result"
-           type="text"
-           placeholder="Scanned QR value"
-           readonly>
-
-    <button onclick="copyResult()">COPY QR VALUE</button>
-    <button onclick="startScanner()">START / SCAN AGAIN</button>
-
+  <div class="header">
+    <h1>SOCRATES QR SCANNER</h1>
+    <p>Guest Management & Attendance Verification</p>
   </div>
 
-  <script>
-    let scanner = null;
-    let running = false;
-    let starting = false;
-    let scanned = false;
+  <div id="reader"></div>
 
-    async function startScanner() {
-      if (starting || running) return;
+  <select id="cameraSelect" class="field">
+    <option value="">Detecting cameras...</option>
+  </select>
 
-      starting = true;
-      scanned = false;
+  <div class="buttons">
+    <button class="gold" id="startBtn">START CAMERA</button>
+    <button class="dark" id="stopBtn" disabled>STOP CAMERA</button>
+  </div>
 
-      const status = document.getElementById("status");
-      status.textContent = "Requesting camera permission...";
+  <div id="status">
+    Preparing scanner...
+  </div>
 
-      try {
-        if (!navigator.mediaDevices ||
-            !navigator.mediaDevices.getUserMedia) {
-          throw new Error("Camera API unavailable. Open this page over HTTPS.");
-        }
+  <div id="result">
+    <h3>QR CODE SUCCESSFULLY SCANNED</h3>
+    <p id="scannedValue"></p>
+    <p id="returnStatus">Returning guest details...</p>
+    <button class="gold" id="againBtn">SCAN AGAIN</button>
+  </div>
 
-        if (!scanner) {
-          scanner = new Html5Qrcode("reader");
-        }
+  <hr style="border-color:#343d4e;margin:25px 0;">
 
-        await scanner.start(
-          { facingMode: "environment" },
-          {
-            fps: 10,
-            qrbox: { width: 250, height: 250 }
-          },
-          async function(decodedText) {
-            if (scanned) return;
+  <h3 style="color:#e5b84b;">Manual QR Value</h3>
 
-            scanned = true;
-            document.getElementById("result").value = decodedText;
-            status.textContent = "QR CODE SUCCESSFULLY SCANNED";
+  <input
+    type="text"
+    id="manualValue"
+    class="field"
+    placeholder="Enter guest number or QR value"
+  >
 
-            try {
-              await scanner.stop();
-            } catch (e) {}
+  <button class="gold" id="manualBtn" style="width:100%;">
+    SEND TO GUEST MANAGEMENT
+  </button>
 
-            running = false;
-          },
-          function(errorMessage) {
-            // Normal while the camera is searching for a QR code.
-          }
-        );
+  <div class="footer">
+    SOCRATES TECHNOLOGIES<br>
+    Quality companies make quality products.
+  </div>
 
-        running = true;
-        status.textContent = "Camera active. Point it at a QR code.";
+</div>
 
-      } catch (error) {
-        status.textContent = "CAMERA ERROR: " +
-          (error.message || error);
-      } finally {
-        starting = false;
-      }
+<script>
+  let scanner = null;
+  let scannerRunning = false;
+  let cameras = [];
+  let alreadyScanned = false;
+
+  const params = new URLSearchParams(window.location.search);
+  const returnOrigin = params.get("returnOrigin");
+
+  const statusBox = document.getElementById("status");
+  const resultBox = document.getElementById("result");
+  const scannedValueBox = document.getElementById("scannedValue");
+  const returnStatus = document.getElementById("returnStatus");
+
+  function setStatus(message) {
+    statusBox.textContent = message;
+  }
+
+  function getAllowedOrigin() {
+    if (!returnOrigin) {
+      throw new Error("No guest-management return address was supplied.");
     }
 
-    async function copyResult() {
-      const value = document.getElementById("result").value;
+    const url = new URL(returnOrigin);
 
-      if (!value) {
-        alert("Scan a QR code first.");
+    const allowed =
+      url.hostname === "script.google.com" ||
+      url.hostname === "script.googleusercontent.com" ||
+      url.hostname.endsWith(".script.googleusercontent.com");
+
+    if (url.protocol !== "https:" || !allowed) {
+      throw new Error("The guest-management return address is not permitted.");
+    }
+
+    return url.origin;
+  }
+
+  function sendToGuestManagement(value) {
+    const cleanValue = String(value || "").trim();
+
+    if (!cleanValue) {
+      setStatus("No QR value was detected.");
+      return;
+    }
+
+    try {
+      const targetOrigin = getAllowedOrigin();
+
+      if (!window.opener || window.opener.closed) {
+        returnStatus.textContent =
+          "Guest-management window not found. Open the scanner from your guest system.";
         return;
       }
 
+      window.opener.postMessage({
+        type: "SOCRATES_QR_SCANNED",
+        value: cleanValue
+      }, targetOrigin);
+
+      returnStatus.textContent =
+        "QR value sent. Check your guest-management window.";
+
+    } catch (error) {
+      returnStatus.textContent = error.message;
+    }
+  }
+
+  async function detectCameras() {
+    const select = document.getElementById("cameraSelect");
+
+    try {
+      cameras = await Html5Qrcode.getCameras();
+
+      select.innerHTML = "";
+
+      if (!cameras.length) {
+        select.innerHTML = '<option value="">No camera detected</option>';
+        setStatus("No camera was found.");
+        return;
+      }
+
+      cameras.forEach((camera, index) => {
+        const option = document.createElement("option");
+        option.value = camera.id;
+        option.textContent = camera.label || "Camera " + (index + 1);
+        select.appendChild(option);
+      });
+
+      // Prefer a rear/back camera when available.
+      const rear = cameras.find(camera =>
+        /back|rear|environment/i.test(camera.label)
+      );
+
+      if (rear) {
+        select.value = rear.id;
+      }
+
+      setStatus("Camera detected. Select a camera and press START CAMERA.");
+
+    } catch (error) {
+      setStatus("Camera detection failed: " + error.message);
+    }
+  }
+
+  async function startCamera() {
+    if (scannerRunning) return;
+
+    const cameraId = document.getElementById("cameraSelect").value;
+
+    if (!cameraId) {
+      setStatus("Please select a camera first.");
+      return;
+    }
+
+    if (!scanner) {
+      scanner = new Html5Qrcode("reader");
+    }
+
+    alreadyScanned = false;
+    resultBox.style.display = "none";
+
+    try {
+      await scanner.start(
+        cameraId,
+        {
+          fps: 10,
+          qrbox: { width: 250, height: 250 },
+          aspectRatio: 1
+        },
+        async decodedText => {
+          if (alreadyScanned) return;
+
+          alreadyScanned = true;
+
+          const value = decodedText.trim();
+
+          scannedValueBox.textContent = value;
+          resultBox.style.display = "block";
+
+          setStatus("QR code detected successfully.");
+
+          await stopCamera();
+          sendToGuestManagement(value);
+        },
+        () => {}
+      );
+
+      scannerRunning = true;
+
+      document.getElementById("startBtn").disabled = true;
+      document.getElementById("stopBtn").disabled = false;
+
+      setStatus("Camera is running. Point it at a guest QR code.");
+
+    } catch (error) {
+      scannerRunning = false;
+
+      setStatus("Could not start camera: " + error.message);
+    }
+  }
+
+  async function stopCamera() {
+    if (scanner && scannerRunning) {
       try {
-        await navigator.clipboard.writeText(value);
-        alert("QR value copied successfully.");
+        await scanner.stop();
       } catch (error) {
-        alert("Copy failed. Please select and copy the value manually.");
+        console.log(error);
       }
     }
 
-  </script>
+    scannerRunning = false;
+
+    document.getElementById("startBtn").disabled = false;
+    document.getElementById("stopBtn").disabled = true;
+  }
+
+  async function scanAgain() {
+    await stopCamera();
+
+    alreadyScanned = false;
+    resultBox.style.display = "none";
+
+    setStatus("Ready for another QR code.");
+
+    await startCamera();
+  }
+
+  function sendManualValue() {
+    const value = document.getElementById("manualValue").value.trim();
+
+    if (!value) {
+      setStatus("Enter a guest number or QR value first.");
+      return;
+    }
+
+    scannedValueBox.textContent = value;
+    resultBox.style.display = "block";
+
+    sendToGuestManagement(value);
+  }
+
+  document.getElementById("startBtn").addEventListener("click", startCamera);
+
+  document.getElementById("stopBtn").addEventListener("click", stopCamera);
+
+  document.getElementById("againBtn").addEventListener("click", scanAgain);
+
+  document.getElementById("manualBtn").addEventListener("click", sendManualValue);
+
+  document.getElementById("cameraSelect").addEventListener("change", async () => {
+    if (scannerRunning) {
+      await stopCamera();
+    }
+  });
+
+  window.addEventListener("beforeunload", () => {
+    if (scannerRunning && scanner) {
+      scanner.stop().catch(() => {});
+    }
+  });
+
+  detectCameras();
+</script>
+
 </body>
 </html>
