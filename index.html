@@ -14,15 +14,15 @@ button,input,select{font:inherit}.shell{width:min(920px,100%);margin:0 auto}.top
 .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow);backdrop-filter:blur(18px)}h1{font-size:27px;letter-spacing:-.9px;margin:0 0 6px}.sub{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 18px}.event{font-size:12px;color:var(--muted);margin:0 0 15px}
 label{display:block;font-size:12px;font-weight:700;margin:14px 0 7px}select,input{width:100%;min-width:0;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--input);color:var(--text);outline:none}select:focus,input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(50,110,220,.12)}
 button{border:0;border-radius:12px;padding:12px 15px;font-size:12px;font-weight:800;cursor:pointer;transition:transform .12s,opacity .12s}button:active{transform:scale(.98)}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:linear-gradient(120deg,var(--blue),var(--purple));color:#fff;box-shadow:0 8px 18px rgba(52,99,203,.18)}.secondary{background:var(--panel);color:var(--text);border:1px solid var(--line)}.gold{background:linear-gradient(120deg,#e2bd63,var(--gold));color:#28200e}
-.controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:11px}.controls button{flex:1;min-width:125px}#reader{width:100%;min-height:280px;margin-top:16px;overflow:hidden;border-radius:16px;background:#080f1e;border:1px solid var(--line)}#reader video{width:100%;object-fit:cover}
+.controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:11px}.controls button{flex:1;min-width:125px}#reader{width:100%;height:clamp(250px,52vh,620px);min-height:250px;margin-top:12px;overflow:hidden;border-radius:16px;background:#080f1e;border:1px solid var(--line)}#reader video{width:100%!important;height:100%!important;object-fit:cover!important}#reader canvas{max-width:100%}
 .status{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(100,130,190,.08);font-size:12px;line-height:1.6;overflow-wrap:anywhere;color:var(--muted)}.status.good{background:rgba(21,155,112,.10);color:var(--good);border-color:rgba(21,155,112,.25)}.status.bad{background:rgba(217,75,100,.10);color:var(--bad);border-color:rgba(217,75,100,.25)}
 .hint{font-size:11px;line-height:1.65;color:var(--muted);margin:14px 1px 0}.divider{height:1px;background:var(--line);margin:18px 0}.small-title{font-size:13px;font-weight:800;margin:0 0 4px}.small-sub{font-size:11px;color:var(--muted);margin:0}
-@media(max-width:600px){body{padding:10px}.card{padding:16px;border-radius:16px}.topbar{align-items:flex-start}h1{font-size:23px}#reader{min-height:230px}.tag{font-size:10px}}
+@media(max-width:600px){body{padding:8px}.shell{width:100%}.card{padding:12px;border-radius:14px}.topbar{align-items:flex-start;margin-bottom:9px}h1{font-size:21px}.sub{margin-bottom:10px}label{margin:8px 0 5px}#reader{height:48vh;min-height:220px;margin-top:8px}.tag{font-size:10px}.controls{gap:6px;margin-top:7px}.controls button{min-width:calc(50% - 6px);padding:10px 8px}}
 </style></head>
 <body><div class="shell">
 <header class="topbar"><div class="brand">SOCRATES TECHNOLOGIES<small>SMART EVENT SOLUTIONS</small></div><div class="tag">GUEST MANAGEMENT</div></header>
 <main class="card">
-<h1>QR CAMERA SCANNER</h1><p class="sub">Scan a guest QR code or supported barcode. The result will be sent directly back to your Guest Management System.</p>
+<h1>QR CAMERA SCANNER</h1><p class="sub">Scan QR codes and supported common 1D/2D barcodes. The result will be sent directly back to your Guest Management System.</p>
 <p class="event" id="eventLabel">Event: Guest Management</p>
 <label for="cameraSelect">AVAILABLE CAMERAS</label><select id="cameraSelect"><option value="">Press DETECT CAMERAS</option></select>
 <div class="controls"><button class="secondary" id="detectBtn">DETECT CAMERAS</button><button class="primary" id="startBtn">START CAMERA</button><button class="secondary" id="stopBtn" disabled>STOP CAMERA</button><button class="gold" id="switchBtn" disabled>SWITCH CAMERA</button></div>
@@ -38,7 +38,7 @@ const params=new URLSearchParams(location.search),returnOrigin=params.get("retur
 const allowedReturnOrigin=/^https:\/\/(script\.google\.com|script\.googleusercontent\.com|[a-z0-9-]+-script\.googleusercontent\.com)$/i.test(returnOrigin);
 const $=id=>document.getElementById(id),eventName=params.get("event")||"Guest Management";
 $("eventLabel").textContent="Event: "+eventName;if(params.get("theme")==="dark")document.body.classList.add("dark");
-let cameras=[],qrScanner=null,scanning=false,sent=false,lastValue="",deviceChangeTimer=null;
+let cameras=[],qrScanner=null,scanning=false,sent=false,lastValue="",deviceChangeTimer=null,lastDecodedAt=0;
 function setStatus(message,type=""){ $("status").textContent=message;$("status").className="status"+(type?" "+type:"");}
 function esc(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function rank(c){return /back|rear|environment|world/i.test(c.label||"")?0:/front|user|facetime/i.test(c.label||"")?2:1;}
@@ -62,9 +62,15 @@ async function startCamera(){
  if(sent)sent=false;if(typeof Html5Qrcode==="undefined"){setStatus("The camera scanning library did not load. Check your internet connection and refresh.","bad");return;}
  if(!cameras.length)await detectCameras();const id=$("cameraSelect").value;if(!id){setStatus("No camera selected. Detect cameras first.","bad");return;}
  await stopCamera();lastValue="";
- try{qrScanner=new Html5Qrcode("reader",{formatsToSupport:[Html5QrcodeSupportedFormats.QR_CODE,Html5QrcodeSupportedFormats.CODE_128,Html5QrcodeSupportedFormats.CODE_39,Html5QrcodeSupportedFormats.EAN_13,Html5QrcodeSupportedFormats.EAN_8,Html5QrcodeSupportedFormats.UPC_A,Html5QrcodeSupportedFormats.UPC_E],verbose:false});
- await qrScanner.start(id,{fps:12,qrbox:{width:250,height:250},aspectRatio:1},decoded=>{const v=String(decoded||"").trim();if(!v||v===lastValue||sent)return;lastValue=v;$("manualCode").value=v;sendCode(v);},()=>{});
- scanning=true;$("stopBtn").disabled=false;$("switchBtn").disabled=cameras.length<2;setStatus("Camera is running. Hold the guest QR code or supported barcode in front of the camera.","good");
+ try{const allFormats=Object.keys(Html5QrcodeSupportedFormats)
+    .map(k=>Html5QrcodeSupportedFormats[k]).filter(v=>typeof v==="number");
+  qrScanner=new Html5Qrcode("reader",{formatsToSupport:allFormats,verbose:false});
+  await qrScanner.start(id,{fps:18,aspectRatio:undefined,videoConstraints:{width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30,max:30}}},decoded=>{
+    const v=String(decoded||"").trim(),now=Date.now();
+    if(!v||sent||now-lastDecodedAt<900)return;
+    lastDecodedAt=now;lastValue=v;$("manualCode").value=v;sendCode(v);
+  },()=>{});
+ scanning=true;$("stopBtn").disabled=false;$("switchBtn").disabled=cameras.length<2;setStatus("Camera is running. Position the QR code or supported barcode anywhere inside the camera view.","good");
  }catch(e){await stopCamera();const m={NotAllowedError:"Camera permission was denied. Allow camera access for this GitHub Pages site.",NotFoundError:"The selected camera is no longer available. Detect cameras again.",NotReadableError:"The camera is busy in another application. Close other camera apps and try again.",OverconstrainedError:"The selected camera cannot start with these settings."};setStatus(m[e.name]||("Could not start camera: "+(e.message||e)),"bad");}
 }
 async function switchCamera(){if(cameras.length<2)return;const i=cameras.findIndex(c=>c.deviceId===$("cameraSelect").value),next=cameras[(i+1+cameras.length)%cameras.length];$("cameraSelect").value=next.deviceId;if(scanning)await startCamera();else setStatus("Selected camera: "+(next.label||"Camera")+". Press START CAMERA when ready.","good");}
